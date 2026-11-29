@@ -1,5 +1,7 @@
 # November Giveaway: how it works and launch setup
 
+> Ended 29 Nov 2026. Removed from the public website on 30 Nov 2026 (`/raffle` redirects home). Winners and tickets stay in `/admin`. The notes below describe how it ran; restore from git history to run another.
+
 ## What customers get
 - `/raffle`: 120 numbers on 4 shelves of 30, Lucky Dip, live countdown, prizes, FAQ.
 - $5 for 1 ticket, $10 for 3 (the server sets the price; the page can't change it).

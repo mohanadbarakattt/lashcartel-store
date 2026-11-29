@@ -7,12 +7,10 @@ body{margin:0;background:#fffaf8;color:#2c2622;font:14px/1.5 Arial,sans-serif}he
 <p class="muted">Paid online orders saved in this admin (set up in late November). Unpaid checkouts are not counted, and giveaway tickets are shown separately below. Earlier sales, Stripe fees and payouts are in Stripe.</p>
 <div class="totals" id="sales-totals">Loading…</div>
 <div style="overflow-x:auto"><table><thead><tr><th>Product</th><th>Sold</th><th>Sales (before discounts)</th></tr></thead><tbody id="sales-rows"></tbody></table></div></section>
-<section id="giveaway-section"><h2>November Giveaway</h2>
+<section id="giveaway-section"><h2>November Giveaway (ended)</h2>
 <p class="muted" id="gw-info">Loading…</p>
 <div class="totals" id="gw-totals"></div>
 <div id="gw-winners"></div>
-<p><button type="button" id="gw-draw-btn" disabled>Start live draw</button> <a href="/raffle" target="_blank" rel="noopener">Open giveaway page ↗</a></p>
-<p class="muted">Starting the draw picks 3 winners at random from sold tickets and plays the reveal for everyone on the giveaway page. It can only be done once, after tickets close.</p>
 <p id="gw-status" role="status"></p>
 <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>How</th><th>Status</th></tr></thead><tbody id="gw-rows"></tbody></table></div></section>
 <section id="referrals-section"><h2>Influencer referral codes</h2>
@@ -42,18 +40,14 @@ document.getElementById('ref-form').addEventListener('submit',async e=>{e.preven
 function giveawayPrice(n){return Math.floor(n/3)*1000+(n%3)*500;}
 async function loadGiveaway(){const status=document.getElementById('gw-status');let d;try{const r=await fetch('/api/admin-giveaway',{cache:'no-store'});d=await r.json();if(!r.ok)throw Error(d.error||'Could not load the giveaway');}catch(e){document.getElementById('gw-info').textContent=e.message;return;}
 const g=d.giveaway,fmt=s=>new Date(s).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-document.getElementById('gw-info').textContent=`Tickets ${fmt(g.opensAt)} to ${fmt(g.closesAt)} (Sydney). Now: ${({before:'not open yet',open:'on sale',closed:'closed'})[d.phase]}.`;
+document.getElementById('gw-info').textContent=`Tickets ran ${fmt(g.opensAt)} to ${fmt(g.closesAt)} (Sydney). The giveaway is no longer on the website; winners and tickets are kept here.`;
 const sold=d.tickets.filter(t=>t.status==='sold'),held=d.tickets.filter(t=>t.status==='held'),groups={};for(const t of sold)if(t.source==='paid')groups[t.payment_ref]=(groups[t.payment_ref]||0)+1;
 const revenue=Object.values(groups).reduce((a,n)=>a+giveawayPrice(n),0);
 const totals=document.getElementById('gw-totals');totals.replaceChildren();for(const [k,v] of [['Sold (paid)',sold.filter(t=>t.source==='paid').length],['Free with kits',sold.filter(t=>t.source==='kit').length],['Mid-checkout',held.length],['Available',g.total-d.tickets.length],['Ticket revenue',money(revenue)]]){const x=document.createElement('div');x.textContent=k;const b=document.createElement('b');b.textContent=v;x.prepend(b);totals.append(x);}
 const rows=document.getElementById('gw-rows');rows.replaceChildren();for(const t of d.tickets){const tr=document.createElement('tr');if(t.status!=='sold')tr.className='off';for(const v of [String(t.number).padStart(2,'0'),t.name,t.phone,t.email,t.source==='kit'?'Free with kit':'Bought',t.status==='held'?'Paying now':t.status]){const td=document.createElement('td');td.textContent=v||'';tr.append(td);}rows.append(tr);}
 if(!d.tickets.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No tickets yet.';tr.append(td);rows.append(tr);}
 const win=document.getElementById('gw-winners');win.replaceChildren();if(d.winners.length){const h=document.createElement('h3');h.textContent='Winners — call them!';win.append(h);for(const w of [...d.winners].reverse()){const t=w.ticket;const div=row(win,`${w.place.place} prize · ${w.place.name} · ticket ${String(t.number).padStart(2,'0')}`,[t.name||'',t.email||'']);if(t.phone){const a=document.createElement('a');a.href='tel:'+t.phone.replace(/[^\d+]/g,'');a.textContent='📞 '+t.phone;div.append(a);}}}
-const btn=document.getElementById('gw-draw-btn');btn.disabled=d.phase!=='closed'||!!d.draw||!sold.length;btn.textContent=d.draw?'Draw done':'Start live draw';
-btn.onclick=async()=>{if(!confirm('Start the live draw now? Everyone on the giveaway page will watch the winners being revealed. This can only be done once.'))return;btn.disabled=true;status.textContent='Drawing…';try{await post('/api/admin-giveaway',{action:'draw'});status.textContent='Draw started. The reveal is playing on the giveaway page now.';await loadGiveaway();}catch(e){status.textContent=e.message;btn.disabled=false;}};}
-function showSales(s){const totals=document.getElementById('sales-totals');totals.replaceChildren();const list=[['Revenue (incl. delivery)',money(s.revenueCents)],['Paid orders',s.orders],['Items sold',s.units],['Delivery charged',money(s.shippingCents)],['Discounts given',money(s.discountCents)]];if(s.refundedOrders)list.push([`Refunded (${s.refundedOrders}, not in revenue)`,money(s.refundedCents)]);for(const [k,v] of list){const x=document.createElement('div');x.textContent=k;const b=document.createElement('b');b.textContent=v;x.prepend(b);totals.append(x);}
-const rows=document.getElementById('sales-rows');rows.replaceChildren();for(const p of s.products){const tr=document.createElement('tr');for(const v of [p.name,String(p.quantity)+(p.preorderQuantity?` (${p.preorderQuantity} pre-order)`:''),money(p.salesCents)]){const td=document.createElement('td');td.textContent=v;tr.append(td);}rows.append(tr);}
-if(!s.products.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=3;td.className='muted';td.textContent='No paid orders yet.';tr.append(td);rows.append(tr);}}
+}
 async function load(){const response=await fetch(endpoints.data,{cache:'no-store'});if(response.status===401)return;document.getElementById('login').hidden=true;document.getElementById('dashboard').hidden=false;loadReferrals();loadGiveaway();const data=await response.json().catch(()=>({}));if(!response.ok){for(const id of ['sales-totals','stock','orders','enquiries'])document.getElementById(id).textContent='Needs the store database (DATABASE_URL) to be connected.';return;}
 
 if(data.sales)showSales(data.sales);
