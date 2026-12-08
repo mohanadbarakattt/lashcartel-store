@@ -33,7 +33,7 @@
     "url": "https://www.lashcartelcosmetics.com/pretty-ambition",
     "priceCurrency": "AUD",
     "price": "51.99",
-    "availability": "https://schema.org/PreOrder",
+    "availability": "https://schema.org/InStock",
     "itemCondition": "https://schema.org/NewCondition"
   }
 }
@@ -171,9 +171,9 @@
       <p class="lede">Your next lash look in 5 minutes. Press the pre-glued clusters underneath your natural lashes for a lifted, eye-opening finish. Each lightweight cluster has a thin band that blends into your lash line, so all you see are the lashes. No separate glue, no mess.</p>
 
       <div class="buy-row">
-        <button class="add-bag" id="addBtn" onclick="addProduct()">Pre-order now · $51.99</button>
+        <button class="add-bag" id="addBtn" onclick="addProduct()">Add to Bag · $51.99</button>
       </div>
-      <p class="sold-note preorder-note" id="soldNote">Back in stock in 10 days! Pre-order now</p>
+      <p class="sold-note preorder-note" id="soldNote" style="display:none;">Back in stock in 10 days! Pre-order now</p>
       <form id="stockForm" style="margin:16px 0;display:none;gap:8px;max-width:360px;">
         <label for="stockEmail">Notify Me When Back in Stock</label>
         <input id="stockEmail" type="email" autocomplete="email" required placeholder="Email address" style="padding:12px;border:1px solid #e8b5ae;border-radius:8px;" />
@@ -311,7 +311,7 @@
 
   renderThumbs();
   updateBagCount();
-  let soldOut = true;
+  let soldOut = false;
   fetch('/api/stock').then(r => r.ok ? r.json() : null).then(stock => {
     if (!stock) return;
     soldOut = !stock['pretty-ambition'];

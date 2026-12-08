@@ -19,8 +19,8 @@ assert.equal(quote([{ name: 'DIY Cluster Lash Kit — Volume', quantity: 3 }]).t
 assert.equal(quote([{ name: 'DIY Cluster Lash Kit — Volume', quantity: 1 }, { name: 'Ultra Fine Precision Mascara', quantity: 1 }]).total, 7490);
 assert.equal(quote([{ name: 'Ultra Fine Precision Mascara', quantity: 2 }]).total, 4695);
 // Pretty Ambition out of stock = pre-order (still sold, line flagged); in stock = normal line.
-{ const pre = quote([{ name: 'Pretty Ambition', quantity: 1 }]); assert.equal(pre.lines[0].preorder, true); assert.equal(pre.total, 5199 + 495); }
-assert.equal(quote([{ name: 'Pretty Ambition', quantity: 1 }], { 'pretty-ambition': true }).lines[0].preorder, undefined);
+{ const pre = quote([{ name: 'Pretty Ambition', quantity: 1 }], { 'pretty-ambition': false }); assert.equal(pre.lines[0].preorder, true); assert.equal(pre.total, 5199 + 495); }
+assert.equal(quote([{ name: 'Pretty Ambition', quantity: 1 }]).lines[0].preorder, undefined);
 assert.equal(quote([{ name: 'Pretty Ambition', quantity: 1 }, { name: 'DIY Cluster Lash Kit — Volume', quantity: 1 }]).shipping, 0);
 assert.throws(() => quote([{ name: 'Ultra Fine Precision Mascara', quantity: 1, addon: true }]), /not available/);
 assert.throws(() => quote([{ name: 'DIY Cluster Lash Kit — Volume', quantity: 1 }, { name: 'Ultra Fine Precision Mascara', quantity: 1, addon: true }]), /not available/);

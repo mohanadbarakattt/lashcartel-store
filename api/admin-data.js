@@ -1,6 +1,7 @@
 import { db } from '../lib/db.js';
 import { isAdmin } from '../lib/admin-auth.js';
 import { summarizeSales } from '../lib/sales.js';
+import { getStock } from '../lib/stock.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).end();
@@ -8,7 +9,8 @@ export default async function handler(req, res) {
   try {
     const sql = db();
     const [stock, enquiries, orders, sold] = await Promise.all([
-      sql`SELECT product_key, in_stock, updated_at FROM stock_status ORDER BY product_key`,
+      // Every product gets a switch, even one with no saved stock record yet.
+      getStock().then(map => Object.entries(map).map(([product_key, in_stock]) => ({ product_key, in_stock }))),
       sql`SELECT id, kind, name, business, email, phone, location, rental_period, intended_placement, message, email_status, created_at FROM enquiries ORDER BY created_at DESC LIMIT 100`,
       sql`SELECT id, order_number, customer_email, status, items, total_cents, tracking_number, created_at FROM orders ORDER BY created_at DESC LIMIT 100`,
       // Every order, not just the latest 100, so the sales totals stay complete.

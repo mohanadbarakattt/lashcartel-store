@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS stock_status (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 INSERT INTO stock_status (product_key, in_stock) VALUES
-  ('diy-volume', true), ('diy-natural', true), ('pretty-ambition', false), ('mascara', true)
+  ('diy-volume', true), ('diy-natural', true), ('pretty-ambition', true), ('mascara', true)
 ON CONFLICT (product_key) DO NOTHING;
 CREATE TABLE IF NOT EXISTS stock_subscriptions (
   id BIGSERIAL PRIMARY KEY,
