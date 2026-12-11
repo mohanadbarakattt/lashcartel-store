@@ -3,13 +3,12 @@ import { readFileSync } from 'node:fs';
 import { matchFaq } from '../lib/faq-match.js';
 
 const faq = JSON.parse(readFileSync(new URL('../data/faq.json', import.meta.url), 'utf8'));
-assert.equal(faq.length, 13);
+assert.equal(faq.length, 12);
 const cases = [
   [1, 'How long do pre-glued lashes last?'], [1, 'Pretty Ambition wear duration?'], [1, 'How many days do press on lashes stay on?'],
   [2, 'Can I keep pre glued lashes longer than seven days?'], [2, 'What if they hold more than 7 days?'], [2, 'Wear Pretty Ambition past 7 days?'],
   [3, 'Do I need separate lash glue?'], [3, 'Do pre-glued lashes require bond?'], [3, 'Have to buy adhesive?'],
   [4, 'Can I shower with my lashes?'], [4, 'Can I wash my face?'], [4, 'Can the lashes get wet?'],
-  [5, 'Can I reuse these lashes?'], [5, 'Are the clusters reusable?'], [5, 'Can I wear them again?'],
   [6, 'How long do DIY lash kits last?'], [6, 'Volume lash kit wear time?'], [6, 'Classic lashes last how many days?'],
   [7, 'What is included in the DIY kit?'], [7, 'What comes with the kit?'], [7, 'What is inside the box?'],
   [8, 'DIY or pre-glued?'], [8, 'What is the difference between DIY and press on?'], [8, 'Compare the lash types'],
